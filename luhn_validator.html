@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luhn Validator</title>
+<script type="text/javascript" src="page.js"></script>
+<style type="text/css">
+.label {
+    display: block;
+    margin: 0.5em 0 0.1em 0;
+}
+
+#input {
+    box-sizing: border-box;
+    width: 100%;
+    font-family: monospace;
+}
+
+#output {
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid black;
+    padding: 0.3em;
+    overflow-x: auto;
+    font-family: monospace;
+}
+</style>
+<script type="text/javascript">
+"use strict";
+
+let input_elem;
+let output_elem;
+
+function validLuhn(s)
+{
+    if (!/^\d{2,}$/.test(s)) return false;
+
+    const sum = [...s].reduce((sum, digit, i) => {
+        let n = Number(digit);
+        if ((s.length - 1 - i) % 2) n *= 2;
+        return sum + (n > 9 ? n - 9 : n);
+    }, 0);
+
+    return sum % 10 === 0;
+}
+
+function update()
+{
+    const s = input_elem.value.replace(/[^\d]/g, '');
+
+    if (s.length === 0) {
+        output_elem.textContent = 'Enter a number to validate.';
+    } else if (!/^\d{2,}$/.test(s)) {
+        output_elem.textContent = 'Enter at least two digits.';
+    } else {
+        const verdict = validLuhn(s) ? 'Valid' : 'Invalid';
+        output_elem.textContent = `${verdict} Luhn checksum (${s.length} digits)`;
+    }
+}
+
+function init()
+{
+    input_elem = document.getElementById('input');
+    output_elem = document.getElementById('output');
+    input_elem.addEventListener('input', update, false);
+    update();
+}
+
+window.addEventListener('load', init, false);
+</script>
+</head>
+
+<body>
+
+<div class="hcontainer">
+
+<h1>Luhn Validator</h1>
+<p class="page_subtitle">(For credit card numbers, IMEI, SIM numbers, etc.)</p>
+
+<div class="box">
+<label class="label" for="input">Number including check digit (non-digits are ignored):</label>
+<input id="input" type="text" autocomplete="off" spellcheck="false">
+
+<div class="label">Result:</div>
+<div id="output"></div>
+</div>
+
+</div>
+
+</body>
+</html>
